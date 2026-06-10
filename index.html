@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NutriMind - Personalized Supplements Demo</title>
+    <title>NutriMind - Personalized Supplements & Smartwatch Demo</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet">
@@ -11,10 +11,11 @@
     
     <style>
         :root {
-            --primary: #0f766e; /* Teal สีแนวสุขภาพ/เทคโนโลยี */
+            --primary: #0f766e;
             --primary-light: #f0fdfa;
             --secondary: #10b981;
             --accent: #f59e0b;
+            --watch-color: #3b82f6;
             --text-main: #1e293b;
             --text-muted: #64748b;
             --bg-body: #f8fafc;
@@ -58,11 +59,26 @@
         .option-card:hover { border-color: var(--primary); background: var(--primary-light); }
         .option-card input { transform: scale(1.2); accent-color: var(--primary); }
 
-        /* Buttons */
-        .btn { background: var(--primary); color: var(--white); border: none; padding: 14px 30px; border-radius: 12px; font-family: 'Kanit'; font-size: 18px; cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 10px; }
-        .btn:hover { background: #0d5f58; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(15,118,110,0.2); }
-        .btn-secondary { background: #e2e8f0; color: var(--text-main); }
-        .btn-secondary:hover { background: #cbd5e1; }
+        /* Watch Integration Grid */
+        .watch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 25px; }
+        .watch-card { border: 2px solid #e2e8f0; border-radius: 16px; padding: 15px; cursor: pointer; transition: 0.3s; background: var(--white); }
+        .watch-card i { font-size: 32px; margin-bottom: 10px; color: var(--text-muted); }
+        .watch-card h5 { font-family: 'Kanit'; font-size: 14px; }
+        .watch-card:hover { border-color: var(--watch-color); background: #eff6ff; }
+        .watch-card.selected { border-color: var(--watch-color); background: #dbeafe; color: #1e40af; }
+        .watch-card.selected i { color: var(--watch-color); }
+
+        /* Data Sync Panel */
+        .data-sync-panel { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; text-align: left; margin-bottom: 25px; display: none; }
+        .data-sync-panel.active { display: block; animation: fadeIn 0.3s ease; }
+        .sync-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
+        .data-item { background: white; padding: 12px 15px; border-radius: 10px; border: 1px solid #edf2f7; display: flex; align-items: center; gap: 12px; }
+        .data-item i { font-size: 20px; color: #ef4444; }
+
+        /* Processing Dashboard */
+        .processing-box { padding: 30px; text-align: center; }
+        .spinner { font-size: 50px; color: var(--primary); animation: spin 2s linear infinite; margin-bottom: 20px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
         /* Results / Supplement Recommendation View */
         .result-header { background: linear-gradient(135deg, var(--primary) 0%, #0d534d 100%); color: white; padding: 30px; border-radius: 20px; margin-bottom: 30px; }
@@ -79,7 +95,12 @@
         .price-tag { font-size: 36px; font-weight: 700; color: var(--text-main); font-family: 'Kanit'; margin: 10px 0; }
         .switching-cost-banner { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 12px; border-radius: 10px; font-size: 14px; margin-top: 15px; display: flex; align-items: center; gap: 8px; justify-content: center; }
 
-        /* Positioning Notice (Wellness vs Medical) */
+        /* Buttons */
+        .btn { background: var(--primary); color: var(--white); border: none; padding: 14px 30px; border-radius: 12px; font-family: 'Kanit'; font-size: 18px; cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 10px; }
+        .btn:hover { background: #0d5f58; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(15,118,110,0.2); }
+        .btn-secondary { background: #e2e8f0; color: var(--text-main); }
+        .btn-secondary:hover { background: #cbd5e1; }
+
         .compliance-notice { font-size: 12px; color: var(--text-muted); margin-top: 25px; border-top: 1px solid #e2e8f0; padding-top: 15px; text-align: justify; }
     </style>
 </head>
@@ -99,14 +120,14 @@
 
             <div id="section-welcome" class="page-section active">
                 <div class="icon-banner"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
-                <h1 style="color:var(--primary); margin-bottom:10px;">วิตามินและสารอาหารเฉพาะบุคคลเพื่อคุณ</h1>
-                <p class="subtitle">บอกลาการซื้อวิตามินยกกระปุกตามกระแส ให้ AI ของ NutriMind ออกแบบเม็ดสารอาหารที่ร่างกายคุณต้องการจริงในรูปแบบซองสำหรับ 1 เดือน</p>
+                <h1 style="color:var(--primary); margin-bottom:10px;">วิตามินเฉพาะบุคคล เชื่อมต่อข้อมูลกลุ่มสุขภาพ</h1>
+                <p class="subtitle">วิเคราะห์ลึกขึ้นอีกขั้น โดยการเชื่อมโยงผลไลฟ์สไตล์เข้ากับข้อมูลดัชนีมวลกาย (BMI) และกิจกรรมการออกกำลังกายจริงจาก Smart Watch ของคุณเพื่อดีไซน์สารอาหารที่พอดีกับร่างกาย</p>
                 <button class="btn" onclick="navigateTo('section-quiz')">เริ่มทำแบบประเมินสุขภาพ (AI Quiz) <i class="fa-solid fa-arrow-right"></i></button>
             </div>
 
             <div id="section-quiz" class="page-section">
-                <h2 class="quiz-title"><i class="fa-solid fa-clipboard-question"></i> แบบประเมินเป้าหมายและไลฟ์สไตล์สุขภาพ</h2>
-                <form id="quizForm" onsubmit="generateRecommendation(event)">
+                <h2 class="quiz-title"><i class="fa-solid fa-clipboard-question"></i> แบบประเมินเป้าหมายและการเชื่อมต่ออุปกรณ์</h2>
+                <form id="quizForm" onsubmit="startProcessing(event)">
                     
                     <div class="form-group">
                         <label>1. เป้าหมายสุขภาพที่คุณต้องการโฟกัสมากที่สุดในตอนนี้?</label>
@@ -127,135 +148,41 @@
                     </div>
 
                     <div class="form-group">
-                        <label>2. ไลฟ์สไตล์และพฤติกรรมในชีวิตประจำวันของคุณ?</label>
-                        <div class="check-options">
-                            <label class="option-card">
-                                <input type="checkbox" name="lifestyle" value="screen"> <span>จ้องหน้าจอนานกว่า 6 ชม./วัน</span>
-                            </label>
-                            <label class="option-card">
-                                <input type="checkbox" name="lifestyle" value="indoor"> <span>ทำงานในร่ม ไม่ค่อยเจอแดด</span>
-                            </label>
-                            <label class="option-card">
-                                <input type="checkbox" name="lifestyle" value="workout"> <span>ออกกำลังกายเป็นประจำ</span>
-                            </label>
-                            <label class="option-card">
-                                <input type="checkbox" name="lifestyle" value="diet"> <span>ทานผักผลไม้น้อย / ทานบุฟเฟ่ต์บ่อย</span>
-                            </label>
+                        <label>2. ซิงค์ข้อมูลสุขภาพจาก Smart Watch ของคุณ (รองรับทุกรุ่น)</label>
+                        <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">เลือกรุ่นนาฬิกาที่คุณใช้งานเพื่อจำลองการดึงค่ากิจกรรมอัตโนมัติ</p>
+                        
+                        <div class="watch-grid">
+                            <div class="watch-card" id="watch-apple" onclick="selectWatch('Apple Watch', 22.4, '8,400 ก้าว', 'วิ่ง/โยคะ', '72 bpm')">
+                                <i class="fa-brands fa-apple"></i>
+                                <h5>Apple Watch</h5>
+                            </div>
+                            <div class="watch-card" id="watch-garmin" onclick="selectWatch('Garmin', 21.8, '12,500 ก้าว', 'วิ่งเทรล/ปั่นจักรยาน', '58 bpm')">
+                                <i class="fa-solid fa-clock"></i>
+                                <h5>Garmin</h5>
+                            </div>
+                            <div class="watch-card" id="watch-fitbit" onclick="selectWatch('Fitbit', 24.2, '6,200 ก้าว', 'เดินเร็ว/คาร์ดิโอ', '68 bpm')">
+                                <i class="fa-solid fa-heart-pulse"></i>
+                                <h5>Fitbit</h5>
+                            </div>
+                            <div class="watch-card" id="watch-samsung" onclick="selectWatch('Galaxy Watch', 23.5, '7,800 ก้าว', 'ฟิตเนส/ว่ายน้ำ', '70 bpm')">
+                                <i class="fa-solid fa-circle-dot"></i>
+                                <h5>Galaxy Watch</h5>
+                            </div>
+                        </div>
+
+                        <input type="hidden" id="selectedWatchName" name="watch_name" value="">
+                        <input type="hidden" id="watchBMI" name="watch_bmi" value="22.0">
+                        <input type="hidden" id="watchActive" name="watch_active" value="normal">
+
+                        <div class="data-sync-panel" id="dataSyncPanel">
+                            <span style="font-size:13px; font-weight:bold; color:var(--watch-color);"><i class="fa-solid fa-arrows-rotate"></i> เชื่อมต่อข้อมูลสำเร็จผ่าน API:</span>
+                            <div class="sync-grid">
+                                <div class="data-item"><i class="fa-solid fa-weight-scale" style="color:#10b981;"></i> <span><strong>ดัชนีมวลกาย (BMI):</strong> <span id="lblBMI">22.0</span></span></div>
+                                <div class="data-item"><i class="fa-solid fa-shoe-prints" style="color:#f59e0b;"></i> <span><strong>การเดินวันนี้:</strong> <span id="lblSteps">0 ก้าว</span></span></div>
+                                <div class="data-item"><i class="fa-solid fa-person-running" style="color:#3b82f6;"></i> <span><strong>กิจกรรมออกกำลังกาย:</strong> <span id="lblActivity">ไม่มี</span></span></div>
+                                <div class="data-item"><i class="fa-solid fa-heart" style="color:#ef4444;"></i> <span><strong>ชีพจรเฉลี่ย (Heart Rate):</strong> <span id="lblHR">--</span></span></div>
+                            </div>
                         </div>
                     </div>
 
-                    <div style="display:flex; justify-content:space-between; margin-top:30px;">
-                        <button type="button" class="btn btn-secondary" onclick="navigateTo('section-welcome')">ย้อนกลับ</button>
-                        <button type="submit" class="btn">วิเคราะห์และออกแบบวิตามิน <i class="fa-solid fa-gears"></i></button>
-                    </div>
-                </form>
-            </div>
-
-            <div id="section-result" class="page-section">
-                <div class="result-header">
-                    <span class="user-badge"><i class="fa-solid fa-user-check"></i> ข้อมูลประวัติของคุณถูกบันทึกในระบบ AI แล้ว</span>
-                    <h2>สูตรสารอาหารเฉพาะบุคคลของคุณเสร็จแล้ว!</h2>
-                    <p style="opacity: 0.9; font-size:14px;">วิเคราะห์ตามเป้าหมายเพื่อทดแทนสารอาหารที่ขาดหายและเสริมประสิทธิภาพสูงสุด</p>
-                </div>
-
-                <h3 style="text-align:left; margin-bottom:15px; color:var(--primary);">สารอาหารที่จัดลงซองประจำวันของคุณ:</h3>
-                <div class="vitamin-pack" id="vitaminPackContainer">
-                    </div>
-
-                <div class="sub-box">
-                    <h4 style="color:var(--accent); font-size:18px;"><i class="fa-solid fa-calendar-check"></i> สมัครสมาชิกรายเดือน (Monthly Subscription)</h4>
-                    <p style="font-size:14px; color:var(--text-muted); margin-top:5px;">จัดส่งซองวิตามินสดใหม่ถึงหน้าบ้านคุณโดยอัตโนมัติในทุกๆ 30 วัน ยกเลิกได้ตลอดเวลา</p>
-                    <div class="price-tag">฿1,250 <span style="font-size:16px; color:var(--text-muted); font-weight:normal;">/ เดือน (เฉลี่ยวันละ 41 บาท)</span></div>
-                    
-                    <button class="btn" style="background:var(--secondary); width:100%; justify-content:center;" onclick="alert('ขอบคุณที่สนใจทดสอบ Demo! ระบบจะนำไปสู่ขั้นตอนการสมัครสมาชิกและชำระเงินจริงในระบบตัวเต็ม')">
-                        สมัครบริการวิตามินรายเดือนของคุณ <i class="fa-solid fa-basket-shopping"></i>
-                    </button>
-
-                    <div class="switching-cost-banner">
-                        <i class="fa-solid fa-brain"></i> 
-                        <span><strong>Switching Cost Effect:</strong> AI จะคอยติดตามและปรับสูตรวิตามินตามค่าผลเลือดหรือไลฟ์สไตล์ของคุณที่อัปเดตอย่างต่อเนื่อง</span>
-                    </div>
-                </div>
-
-                <button class="btn btn-secondary" onclick="navigateTo('section-quiz')"><i class="fa-solid fa-rotate-left"></i> ทำแบบประเมินใหม่</button>
-
-                <div class="compliance-notice">
-                    <strong>ข้อจำกัดความรับผิดชอบ (Compliance & Liability Notice):</strong> ผลิตภัณฑ์ของ NutriMind เป็นผลิตภัณฑ์เสริมอาหารเพื่อการดูแลสุขภาพเชิงป้องกัน (Preventive Wellness) ไม่ใช่ยารักษาโรค และไม่มีผลในการป้องกันหรือรักษาโรคใดๆ ข้อมูลที่ได้จาก AI Quiz เป็นการประมวลผลพฤติกรรมเบื้องต้นเพื่อส่งต่อให้ Co-packer (พันธมิตรผู้ผลิตที่ได้รับมาตรฐาน อย.) บรรจุซองตามข้อกำหนดสากล ผู้มีโรคประจำตัวหรือสตรีมีครรภ์ควรปรึกษาแพทย์ก่อนรับประทาน
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-    <script>
-        // Navigation Logic
-        function navigateTo(sectionId) {
-            document.querySelectorAll('.page-section').forEach(section => {
-                section.classList.remove('active');
-            });
-            document.getElementById(sectionId).classList.add('active');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        // AI Logic Simulation
-        function generateRecommendation(event) {
-            event.preventDefault();
-            
-            const form = document.getElementById('quizForm');
-            const formData = new FormData(form);
-            const goal = formData.get('goal');
-            const lifestyles = formData.getAll('lifestyle');
-
-            const container = document.getElementById('vitaminPackContainer');
-            container.innerHTML = ''; // Clear old results
-
-            // Base Vitamin for everyone
-            let vitamins = [
-                { icon: 'fa-pill', title: 'Essential Multivitamins (สารอาหารรวมพื้นฐาน)', desc: 'วิตามินและแร่ธาตุจำเป็น 14 ชนิด เพื่อรองรับการทำงานปกติของระบบเซลล์ในร่างกาย' }
-            ];
-
-            // Tailor according to Goal (Personalization)
-            if (goal === 'energy') {
-                vitamins.push({ icon: 'fa-bolt', title: 'Vitamin B-Complex Premium', desc: 'เน้น B1, B6, B12 ในปริมาณที่เหมาะสม เพื่อเปลี่ยนสารอาหารให้เป็นพลังงานและลดภาวะสมองล้า' });
-            } else if (goal === 'sleep') {
-                vitamins.push({ icon: 'fa-moon', title: 'Magnesium Glycinate & L-Theanine', desc: 'ช่วยผ่อนคลายกล้ามเนื้อ กระตุ้น คลื่นสมองชนิด Alpha เพื่อการนอนหลับที่ลึกและมีคุณภาพมากขึ้น' });
-            } else if (goal === 'skin') {
-                vitamins.push({ icon: 'fa-sparkles', title: 'Coenzyme Q10 + Vitamin C Extra', desc: 'ต้านอนุมูลอิสระ ปกป้องเซลล์ผิวจากรังสี UV และสนับสนุนการสร้างคอลลาเจนใต้ชั้นผิว' });
-            } else if (goal === 'brain') {
-                vitamins.push({ icon: 'fa-brain', title: 'Ginkgo Biloba & Fish Oil (EPA/DHA)', desc: 'ช่วยการไหลเวียนโลหิตในสมอง เสริมสร้างความจำ สมาธิ และประสิทธิภาพในการโฟกัสงาน' });
-            }
-
-            // Tailor according to Lifestyle (Dynamic Adjustment)
-            if (lifestyles.includes('screen')) {
-                vitamins.push({ icon: 'fa-eye', title: 'Lutein & Zeaxanthin Complex', desc: 'สารสกัดเข้มข้นช่วยกรองแสงสีฟ้าจากหน้าจอคอมพิวเตอร์และมือถือ ลดอาการตาแห้งและอ่อนล้า' });
-            }
-            if (lifestyles.includes('indoor')) {
-                vitamins.push({ icon: 'fa-sun', title: 'Vitamin D3 (High Absorption)', desc: 'ชดเชยการขาดแสงแดดสำหรับคนทำงานออฟฟิศ เสริมสร้างภูมิคุ้มกันและการดูดซึมแคลเซียม' });
-            }
-            if (lifestyles.includes('diet') || lifestyles.includes('workout')) {
-                vitamins.push({ icon: 'fa-shield-halved', title: 'Zinc & Antioxidant Blend', desc: 'ช่วยซ่อมแซมกล้ามเนื้อหลังออกกำลังกาย หรือชดเชยสารต้านอนุมูลอิสระจากการรับประทานอาหารที่ไม่สมดุล' });
-            }
-
-            // Render output items dynamically
-            vitamins.forEach(vit => {
-                const itemHtml = `
-                    <div class="vitamin-item">
-                        <div class="vit-icon"><i class="fa-solid ${vit.icon}"></i></div>
-                        <div class="vit-details">
-                            <h4>${vit.title}</h4>
-                            <p>${vit.desc}</p>
-                        </div>
-                    </div>
-                `;
-                container.innerHTML += itemHtml;
-            });
-
-            // Change App Top Status for User Experience
-            document.getElementById('navStatus').innerHTML = '<i class="fa-solid fa-circle-check" style="color:var(--secondary)"></i> Custom Formula Generated Successfully';
-
-            // Go to Result Page
-            navigateTo('section-result');
-        }
-    </style>
-</body>
-</html>
+                    <div style="
